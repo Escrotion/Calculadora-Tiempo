@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Tiempo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: sans-serif; background: #f5f5f5; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 2rem 1rem; }
+    .app { background: white; border-radius: 10px; padding: 2rem; max-width: 420px; width: 100%; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    h1 { font-size: 1.4rem; margin-bottom: 1.5rem; color: #222; }
+    .menu { display: flex; flex-direction: column; gap: 0.75rem; }
+    .btn-opcion { padding: 0.75rem 1rem; border: 1px solid #ddd; border-radius: 8px; background: white; cursor: pointer; text-align: left; font-size: 0.95rem; color: #333; transition: background 0.15s; }
+    .btn-opcion:hover { background: #f0f0f0; }
+    .seccion { display: none; margin-top: 1rem; }
+    .seccion.activa { display: block; }
+    label { display: block; font-size: 0.88rem; color: #555; margin-bottom: 0.3rem; margin-top: 0.9rem; }
+    input, select { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid #ccc; border-radius: 6px; font-size: 0.95rem; color: #222; background: white; }
+    input:focus, select:focus { outline: 2px solid #888; }
+    .btn-calcular { margin-top: 1.25rem; width: 100%; padding: 0.75rem; background: #222; color: white; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; }
+    .btn-calcular:hover { background: #444; }
+    .btn-volver { margin-top: 0.75rem; width: 100%; padding: 0.5rem; background: transparent; border: 1px solid #ccc; border-radius: 8px; font-size: 0.9rem; cursor: pointer; color: #555; }
+    .btn-volver:hover { background: #f0f0f0; }
+    .resultado { margin-top: 1.25rem; padding: 1rem; background: #f5f5f5; border-radius: 8px; font-size: 1rem; color: #222; display: none; }
+    .resultado.visible { display: block; }
+    .resultado span { font-size: 1.4rem; font-weight: 600; display: block; margin-top: 0.25rem; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <h1>Calculadora de Tiempo</h1>
+
+  <div id="menu" class="menu">
+    <button class="btn-opcion" onclick="mostrar('opcion1')">⏰ Calcular qué hora será</button>
+    <button class="btn-opcion" onclick="mostrar('opcion2')">➕ Sumar minutos</button>
+  </div>
+
+  <!-- Opción 1 -->
+  <div id="opcion1" class="seccion">
+    <label>Hora de inicio (hh:mm)</label>
+    <input type="time" id="hora-ini" value="12:00">
+
+    <label>¿Qué vas a sumar?</label>
+    <select id="tipo-suma" onchange="toggleCampos()">
+      <option value="minutos">Minutos</option>
+      <option value="horas">Horas</option>
+    </select>
+
+    <div id="campo-mins">
+      <label>Minutos a sumar</label>
+      <input type="number" id="mins-sumar" min="0" value="30">
+    </div>
+    <div id="campo-horas" style="display:none">
+      <label>Horas a sumar</label>
+      <input type="number" id="horas-sumar" min="0" value="1">
+    </div>
+
+    <button class="btn-calcular" onclick="calcularHora()">Calcular</button>
+    <button class="btn-volver" onclick="volver()">← Volver</button>
+
+    <div id="res1" class="resultado">
+      La hora resultante es:
+      <span id="res1-valor"></span>
+    </div>
+  </div>
+
+  <!-- Opción 2 -->
+  <div id="opcion2" class="seccion">
+    <label>Primeros minutos</label>
+    <input type="number" id="mins1" min="0" value="90">
+
+    <label>Segundos minutos</label>
+    <input type="number" id="mins2" min="0" value="45">
+
+    <button class="btn-calcular" onclick="calcularMins()">Calcular</button>
+    <button class="btn-volver" onclick="volver()">← Volver</button>
+
+    <div id="res2" class="resultado">
+      El total es:
+      <span id="res2-valor"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+  function mostrar(id) {
+    document.getElementById('menu').style.display = 'none';
+    document.getElementById(id).classList.add('activa');
+  }
+
+  function volver() {
+    document.querySelectorAll('.seccion').forEach(s => s.classList.remove('activa'));
+    document.querySelectorAll('.resultado').forEach(r => r.classList.remove('visible'));
+    document.getElementById('menu').style.display = 'flex';
+  }
+
+  function toggleCampos() {
+    const tipo = document.getElementById('tipo-suma').value;
+    document.getElementById('campo-mins').style.display = tipo === 'minutos' ? 'block' : 'none';
+    document.getElementById('campo-horas').style.display = tipo === 'horas' ? 'block' : 'none';
+  }
+
+  function calcularHora() {
+    const [h, m] = document.getElementById('hora-ini').value.split(':').map(Number);
+    const tipo = document.getElementById('tipo-suma').value;
+    let totalMins = h * 60 + m;
+
+    if (tipo === 'minutos') {
+      totalMins += parseInt(document.getElementById('mins-sumar').value) || 0;
+    } else {
+      totalMins += (parseInt(document.getElementById('horas-sumar').value) || 0) * 60;
+    }
+
+    totalMins = ((totalMins % 1440) + 1440) % 1440;
+    const hRes = String(Math.floor(totalMins / 60)).padStart(2, '0');
+    const mRes = String(totalMins % 60).padStart(2, '0');
+
+    document.getElementById('res1-valor').textContent = `${hRes}:${mRes}`;
+    document.getElementById('res1').classList.add('visible');
+  }
+
+  function calcularMins() {
+    const m1 = parseInt(document.getElementById('mins1').value) || 0;
+    const m2 = parseInt(document.getElementById('mins2').value) || 0;
+    const total = m1 + m2;
+    const h = Math.floor(total / 60);
+    const m = total % 60;
+    const texto = h > 0 ? `${h}h ${m}m (${total} minutos)` : `${m} minutos`;
+    document.getElementById('res2-valor').textContent = texto;
+    document.getElementById('res2').classList.add('visible');
+  }
+</script>
+</body>
+</html>
