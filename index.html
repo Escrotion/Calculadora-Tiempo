@@ -4,54 +4,187 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Calculadora de Tiempo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Special+Elite&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: sans-serif; background: #f5f5f5; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 2rem 1rem; }
-    .app { background: white; border-radius: 10px; padding: 2rem; max-width: 420px; width: 100%; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-    h1 { font-size: 1.4rem; margin-bottom: 1.5rem; color: #222; }
-    .menu { display: flex; flex-direction: column; gap: 0.75rem; }
-    .btn-opcion { padding: 0.75rem 1rem; border: 1px solid #ddd; border-radius: 8px; background: white; cursor: pointer; text-align: left; font-size: 0.95rem; color: #333; transition: background 0.15s; }
-    .btn-opcion:hover { background: #f0f0f0; }
-    .seccion { display: none; margin-top: 1rem; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Special Elite', serif;
+      background-color: #0e0c0f;
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(255,255,255,0.012) 40px, rgba(255,255,255,0.012) 41px),
+        repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(255,255,255,0.012) 40px, rgba(255,255,255,0.012) 41px);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 2.5rem 1rem;
+      color: #d0c4c4;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 420px;
+      background: #17121a;
+      border: 1px solid #3a2535;
+      border-radius: 4px;
+      padding: 2rem 1.75rem 2.25rem;
+      position: relative;
+    }
+
+    .app::before, .app::after {
+      content: '';
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-color: #7a1c2e;
+      border-style: solid;
+    }
+    .app::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+    .app::after  { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+    h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: #e8d8d8;
+      text-align: center;
+      margin-bottom: 0.4rem;
+    }
+
+    .subtitulo {
+      text-align: center;
+      font-size: 0.75rem;
+      color: #6b5555;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #2e1e28;
+      margin: 1.5rem 0;
+    }
+
+    .menu { display: flex; flex-direction: column; gap: 0.65rem; }
+
+    .btn-opcion {
+      padding: 0.8rem 1rem;
+      border: 1px solid #2e1e28;
+      border-radius: 3px;
+      background: #120e15;
+      cursor: pointer;
+      text-align: left;
+      font-family: 'Special Elite', serif;
+      font-size: 0.9rem;
+      color: #b8a8a8;
+      transition: border-color 0.2s, color 0.2s;
+      letter-spacing: 0.03em;
+    }
+    .btn-opcion:hover { border-color: #7a1c2e; color: #e8d8d8; }
+
+    .seccion { display: none; }
     .seccion.activa { display: block; }
-    label { display: block; font-size: 0.88rem; color: #555; margin-bottom: 0.3rem; margin-top: 0.9rem; }
-    input, select { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid #ccc; border-radius: 6px; font-size: 0.95rem; color: #222; background: white; }
-    input:focus, select:focus { outline: 2px solid #888; }
-    .btn-calcular { margin-top: 1.25rem; width: 100%; padding: 0.75rem; background: #222; color: white; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; }
-    .btn-calcular:hover { background: #444; }
-    .btn-volver { margin-top: 0.75rem; width: 100%; padding: 0.5rem; background: transparent; border: 1px solid #ccc; border-radius: 8px; font-size: 0.9rem; cursor: pointer; color: #555; }
-    .btn-volver:hover { background: #f0f0f0; }
-    .resultado { margin-top: 1.25rem; padding: 1rem; background: #f5f5f5; border-radius: 8px; font-size: 1rem; color: #222; display: none; }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: #6b5555;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-top: 1.1rem;
+      margin-bottom: 0.35rem;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #2e1e28;
+      border-radius: 3px;
+      background: #120e15;
+      color: #d0c4c4;
+      font-family: 'Special Elite', serif;
+      font-size: 0.95rem;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #7a1c2e;
+    }
+    select option { background: #17121a; }
+
+    .btn-calcular {
+      margin-top: 1.4rem;
+      width: 100%;
+      padding: 0.75rem;
+      background: #7a1c2e;
+      color: #f0e0e0;
+      border: none;
+      border-radius: 3px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-calcular:hover { background: #9b2535; }
+
+    .btn-volver {
+      margin-top: 0.6rem;
+      width: 100%;
+      padding: 0.5rem;
+      background: transparent;
+      border: 1px solid #2e1e28;
+      border-radius: 3px;
+      font-family: 'Special Elite', serif;
+      font-size: 0.85rem;
+      color: #6b5555;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .btn-volver:hover { color: #b8a8a8; border-color: #4a3040; }
+
+    .resultado {
+      display: none;
+      margin-top: 1.4rem;
+      padding: 1rem 1.1rem;
+      border: 1px solid #2e1e28;
+      border-left: 3px solid #7a1c2e;
+      background: #120e15;
+      border-radius: 3px;
+    }
     .resultado.visible { display: block; }
-    .resultado span { font-size: 1.4rem; font-weight: 600; display: block; margin-top: 0.25rem; }
+    .resultado p { font-size: 0.78rem; color: #6b5555; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.4rem; }
+    .resultado span { font-family: 'Cinzel', serif; font-size: 1.6rem; color: #e8d8d8; }
   </style>
 </head>
 <body>
 <div class="app">
   <h1>Calculadora de Tiempo</h1>
+  <p class="subtitulo">&#x2767; herramienta personal &#x2767;</p>
 
   <div id="menu" class="menu">
-    <button class="btn-opcion" onclick="mostrar('opcion1')">⏰ Calcular qué hora será</button>
-    <button class="btn-opcion" onclick="mostrar('opcion2')">➕ Sumar minutos</button>
+    <button class="btn-opcion" onclick="mostrar('opcion1')">I. &nbsp; Calcular qué hora será</button>
+    <button class="btn-opcion" onclick="mostrar('opcion2')">II. &nbsp;Sumar minutos</button>
   </div>
 
-  <!-- Opción 1 -->
   <div id="opcion1" class="seccion">
-    <label>Hora de inicio (hh:mm)</label>
+    <label>Hora de inicio</label>
     <input type="time" id="hora-ini" value="12:00">
 
-    <label>¿Qué vas a sumar?</label>
+    <label>Sumar</label>
     <select id="tipo-suma" onchange="toggleCampos()">
       <option value="minutos">Minutos</option>
       <option value="horas">Horas</option>
     </select>
 
     <div id="campo-mins">
-      <label>Minutos a sumar</label>
+      <label>Cantidad de minutos</label>
       <input type="number" id="mins-sumar" min="0" value="30">
     </div>
     <div id="campo-horas" style="display:none">
-      <label>Horas a sumar</label>
+      <label>Cantidad de horas</label>
       <input type="number" id="horas-sumar" min="0" value="1">
     </div>
 
@@ -59,12 +192,11 @@
     <button class="btn-volver" onclick="volver()">← Volver</button>
 
     <div id="res1" class="resultado">
-      La hora resultante es:
+      <p>Hora resultante</p>
       <span id="res1-valor"></span>
     </div>
   </div>
 
-  <!-- Opción 2 -->
   <div id="opcion2" class="seccion">
     <label>Primeros minutos</label>
     <input type="number" id="mins1" min="0" value="90">
@@ -76,7 +208,7 @@
     <button class="btn-volver" onclick="volver()">← Volver</button>
 
     <div id="res2" class="resultado">
-      El total es:
+      <p>Total</p>
       <span id="res2-valor"></span>
     </div>
   </div>
@@ -104,17 +236,14 @@
     const [h, m] = document.getElementById('hora-ini').value.split(':').map(Number);
     const tipo = document.getElementById('tipo-suma').value;
     let totalMins = h * 60 + m;
-
     if (tipo === 'minutos') {
       totalMins += parseInt(document.getElementById('mins-sumar').value) || 0;
     } else {
       totalMins += (parseInt(document.getElementById('horas-sumar').value) || 0) * 60;
     }
-
     totalMins = ((totalMins % 1440) + 1440) % 1440;
     const hRes = String(Math.floor(totalMins / 60)).padStart(2, '0');
     const mRes = String(totalMins % 60).padStart(2, '0');
-
     document.getElementById('res1-valor').textContent = `${hRes}:${mRes}`;
     document.getElementById('res1').classList.add('visible');
   }
@@ -125,8 +254,7 @@
     const total = m1 + m2;
     const h = Math.floor(total / 60);
     const m = total % 60;
-    const texto = h > 0 ? `${h}h ${m}m (${total} minutos)` : `${m} minutos`;
-    document.getElementById('res2-valor').textContent = texto;
+    document.getElementById('res2-valor').textContent = h > 0 ? `${h}h ${m}m` : `${m}m`;
     document.getElementById('res2').classList.add('visible');
   }
 </script>
